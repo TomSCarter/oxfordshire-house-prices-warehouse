@@ -1,7 +1,14 @@
 # oxfordshire-house-prices-warehouse
 BigQuery warehouse for Oxfordshire house sales: HM Land Registry Price Paid data linked to EPC certificates and modelled in SQL for Power BI.
 
-**Status (27 Nov 2026):** Raw, staging, intermediate and marts layers built and reconciled against the pandas pipeline. Next: connecting Power BI to the star schema.
+**Highlights**
+- Layered BigQuery warehouse: raw → staging → intermediate → marts, with data loaded via Cloud Storage
+- Profiling of 135k sales and 338k EPC certificates, with the cleaning rules documented
+- The pandas pipeline's downstream logic reproduced in SQL and reconciled at every step
+- Star schema (one fact, two dimensions) feeding a Power BI model saved as PBIP/TMDL (measures are version-controlled)
+- Data minimisation: address fields stay in the raw layer only
+
+**Status (30 Nov 2026):** Warehouse and Power BI model complete, reconciled against the pandas pipeline and validated against the original dashboard.
 
 ## Why this exists
 My pandas pipeline does the rule-based address matching of Land Registry sales with EPC certificates. This repo rebuilds all the subsequent cleaning and filtering in SQL/BigQuery, ending in a star schema for Power BI to read.
@@ -16,7 +23,7 @@ Match table ─────┘   (EPC > 100 MB)    │                          
  pipeline)
 ```
 
-Address matching stays in Python. The pipeline exports the (sale, certificate) gitpairs as the match table, and everything downstream is SQL.
+Address matching stays in Python. The pipeline exports the (sale, certificate) pairs as the match table, and everything downstream is SQL.
 
 ## Data sources
 Neither dataset is included in the repo. To reproduce the results:
@@ -42,6 +49,7 @@ oxfordshire-house-prices-warehouse/
 │   ├── setup_notes.md      # BigQuery and Power BI setup problems and fixes
 │   ├── staging_rules.md    # cleaning rules found by profiling
 │   └── reconciliation.md   # SQL counts against the pandas pipeline
+│   └── images/             # figures for README
 ├── load/                   # schema generator script and all-STRING schemas for raw loads
 ├── seeds/                  # hand-written lookup tables (future dbt seeds)
 ├── sql/
@@ -56,6 +64,7 @@ oxfordshire-house-prices-warehouse/
 ```
 
 ## Warehouse layers
+
 All datasets are in europe-west2 (London).
 
 | Dataset | Holds | Built as |
@@ -74,6 +83,18 @@ Row counts match the pandas pipeline exactly at every step:
 
 Full tables and differences: [reconciliation.md](docs/reconciliation.md)
 
+## Power BI
+
+![Power BI model: fact_sales with dim_certificate and dim_date](docs/images/star_schema_figure.PNG)
+
+The model in `powerbi/` imports the three marts tables, with many-to-one, single-direction relationships. `dim_date` is marked as the date table, and sort-by columns are set for month, weekday and construction age band.
+
+Measures:
+- **Number of sales:** `COUNTROWS(fact_sales)`
+- **Median price:** `MEDIAN(fact_sales[price_paid])`
+- **Median £/m²:** the median of each sale's price ÷ floor area, over sales with a certificate (`MEDIANX` with `RELATED`)
+
+Checks: 135,557 sales and 114,424 with a certificate, matching the warehouse. Median £/m² for 2023–2025 category A sales matches the original dashboard (Cherwell flats £3,096 against ~£3,100; Oxford detached £6,286 against ~£6,300).
 
 ## Design decisions
 Full reasoning in [decisions.md](docs/decisions.md).
@@ -94,9 +115,21 @@ Full reasoning in [decisions.md](docs/decisions.md).
 6. Upload `seeds/construction_age_band_map.csv` to `reference.construction_age_band_map`.
 7. Run the SQL in order: `sql/staging/` → `sql/intermediate/` → `sql/marts/`, then the queries in `sql/checks/`.
 8. Connect Power BI Desktop with the service account (see setup notes).
+9. Open `powerbi/oxfordshire_house_prices_model.pbip` and refresh.
+
+## Limitations and next steps
+- Address matching stays in Python with only the downstream logic in SQL
+- Models are deployed by running the SQL files by hand in the BigQuery console
+    - Nothing ensures BigQuery matches the SQL files in the repo
+    - The marts tables must be rebuilt after upstream changes
+    - New source data is loaded manually (no orchestration or scheduling)
+- Checks are saved queries, not automated tests. Moving the models to **dbt** (with tests and the age-band seed) is the planned next step
+- 333 sales have tied pre-sale certificates; the floor-area tie-break is a judgement call, documented in `decisions.md`
+- No property dimension, so analysis of repeat-sales of the same property isn't currently possible
+- The Power BI model has measures and checks but no finished report pages yet
 
 ## Data privacy
-No address-level data is committed to this repo. Raw and processed data, .pbix files and credentials are gitignored. Address fields are dropped after the raw layer, and published outputs are aggregated only.
+No address-level data is committed to this repo. Raw and processed data, .pbix files, the Power BI data cache and credentials are gitignored. Address fields are dropped after the raw layer, and published outputs are aggregated only.
 
 ## How this was built
 I used Claude as a tutor and reviewer: explaining concepts, reviewing my SQL, and helping draft documentation. The SQL, the data modelling and the design decisions are my own.
