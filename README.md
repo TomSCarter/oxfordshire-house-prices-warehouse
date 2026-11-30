@@ -132,7 +132,7 @@ Full reasoning in [decisions.md](docs/decisions.md).
 No address-level data is committed to this repo. Raw and processed data, .pbix files, the Power BI data cache and credentials are gitignored. House numbers and names, flats, streets and localities are dropped after the raw layer. Postcode, town and district are kept for geography. The repo contains no source data: only code, documentation, aggregate counts and a hand-written lookup table.
 
 ## How this was built
-I used Claude as a tutor and reviewer: explaining concepts, reviewing my SQL, and helping draft documentation. The SQL, the data modelling and the design decisions are my own.
+I used Claude as a tutor and reviewer. It explained concepts, suggested approaches and design options, reviewed my SQL and DAX, wrote the file-writing part of make_schema.py and drafted much of the documentation, which I then edited. I wrote the SQL models and checks, and my DAX measures follow patterns Claude showed me. I did the profiling and reconciliation and made the final design decisions. The reasoning for each is in docs/decisions.md.
 
 ## Related repos
 - [land-registry-cleaning-pipeline](https://github.com/TomSCarter/land-registry-cleaning-pipeline): cleaning and address matching (pandas)
