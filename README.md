@@ -85,7 +85,7 @@ Full tables and differences: [reconciliation.md](docs/reconciliation.md)
 
 ## Power BI
 
-![Power BI model: fact_sales with dim_certificate and dim_date](docs/images/star_schema_figure.PNG)
+![Power BI model: fact_sales with dim_certificate and dim_date](docs/images/star_schema_figure.png)
 
 The model in `powerbi/` imports the three marts tables, with many-to-one, single-direction relationships. `dim_date` is marked as the date table, and sort-by columns are set for month, weekday and construction age band.
 
