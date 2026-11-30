@@ -129,7 +129,7 @@ Full reasoning in [decisions.md](docs/decisions.md).
 - The Power BI model has measures and checks but no finished report pages yet
 
 ## Data privacy
-No address-level data is committed to this repo. Raw and processed data, .pbix files, the Power BI data cache and credentials are gitignored. Address fields are dropped after the raw layer, and published outputs are aggregated only.
+No address-level data is committed to this repo. Raw and processed data, .pbix files, the Power BI data cache and credentials are gitignored. House numbers and names, flats, streets and localities are dropped after the raw layer. Postcode, town and district are kept for geography. The repo contains no source data: only code, documentation, aggregate counts and a hand-written lookup table.
 
 ## How this was built
 I used Claude as a tutor and reviewer: explaining concepts, reviewing my SQL, and helping draft documentation. The SQL, the data modelling and the design decisions are my own.
