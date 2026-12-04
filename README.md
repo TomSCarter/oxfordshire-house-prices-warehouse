@@ -8,10 +8,12 @@ BigQuery warehouse for Oxfordshire house sales: HM Land Registry Price Paid data
 - Star schema (one fact, two dimensions) feeding a Power BI model saved as PBIP/TMDL (measures are version-controlled)
 - Data minimisation: address fields stay in the raw layer only
 
+Part of a three-repo project: [address matching in pandas](https://github.com/TomSCarter/land-registry-cleaning-pipeline) → this warehouse → [public Streamlit dashboard](https://github.com/TomSCarter/oxfordshire-house-prices-dashboard).
+
 **Status (30 Nov 2026):** Warehouse and Power BI model complete, reconciled against the pandas pipeline and validated against the original dashboard.
 
 ## Why this exists
-My pandas pipeline does the rule-based address matching of Land Registry sales with EPC certificates. This repo rebuilds all the subsequent cleaning and filtering in SQL/BigQuery, ending in a star schema for Power BI to read.
+My [pandas pipeline](https://github.com/TomSCarter/land-registry-cleaning-pipeline) does the rule-based address matching of Land Registry sales with EPC certificates. This repo rebuilds all the subsequent cleaning and filtering in SQL/BigQuery, ending in a star schema for Power BI to read.
 
 ## Architecture
 
@@ -48,7 +50,7 @@ oxfordshire-house-prices-warehouse/
 │   ├── decisions.md        # design decisions and why
 │   ├── setup_notes.md      # BigQuery and Power BI setup problems and fixes
 │   ├── staging_rules.md    # cleaning rules found by profiling
-│   └── reconciliation.md   # SQL counts against the pandas pipeline
+│   ├──  reconciliation.md   # SQL counts against the pandas pipeline
 │   └── images/             # figures for README
 ├── load/                   # schema generator script and all-STRING schemas for raw loads
 ├── seeds/                  # hand-written lookup tables (future dbt seeds)
